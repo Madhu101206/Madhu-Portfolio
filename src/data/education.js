@@ -1,0 +1,32 @@
+export const EDUCATION = [
+  {
+    id: 'be-it',
+    qualification: 'Bachelor of Engineering – Information Technology',
+    institution: 'Kongu Engineering College',
+    periodLabel: 'Duration',
+    period: '2024 – 2028',
+    scoreLabel: 'CGPA',
+    score: '8.36',
+    type: 'degree',
+  },
+  {
+    id: 'hsc',
+    qualification: 'Higher Secondary Certificate (HSC)',
+    institution: "St. Ann's Matric Higher Secondary School",
+    periodLabel: 'Year',
+    period: '2023 – 2024',
+    scoreLabel: 'Percentage',
+    score: '89.8%',
+    type: 'school',
+  },
+  {
+    id: 'sslc',
+    qualification: 'Secondary School Leaving Certificate (SSLC)',
+    institution: 'Cambridge Matric Higher Secondary School',
+    periodLabel: 'Year',
+    period: '2021 – 2022',
+    scoreLabel: 'Percentage',
+    score: '89.8%',
+    type: 'school',
+  },
+];

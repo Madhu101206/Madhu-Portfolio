@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090B"/>
+      <stop offset="100%" stop-color="#111118"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="150" y1="150" x2="950" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="140" r="240" fill="#3B82F6" fill-opacity="0.14"/>
+  <circle cx="240" cy="520" r="260" fill="#8B5CF6" fill-opacity="0.14"/>
+  <rect x="80" y="90" width="1040" height="450" rx="32" fill="#111111" fill-opacity="0.7" stroke="white" stroke-opacity="0.12"/>
+  <text x="140" y="250" fill="white" font-family="Inter, sans-serif" font-size="72" font-weight="800">Madhu Sri</text>
+  <text x="140" y="320" fill="url(#accent)" font-family="Inter, sans-serif" font-size="34" font-weight="600">AI Developer &amp; Full Stack Engineer</text>
+  <text x="140" y="400" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="24" font-weight="500">Healthcare AI • MERN Stack • Machine Learning • AWS Cloud</text>
+</svg>
