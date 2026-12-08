@@ -36,10 +36,10 @@ export default function Contact() {
         message: result.detail,
       });
       setForm({ name: '', email: '', subject: '', message: '' });
-    } catch {
+    } catch (err) {
       setStatus({
         type: 'error',
-        message: `Unable to deliver automatically right now. You can send your message directly to ${PROFILE.email} below.`,
+        message: `${err?.message || 'Unable to deliver automatically right now.'} You can also email ${PROFILE.email} directly below.`,
       });
     }
   };

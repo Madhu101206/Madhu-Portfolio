@@ -17,7 +17,7 @@ export function isEmailJsConfigured() {
 }
 
 export async function sendContactMessage({ name, email, subject, message }) {
-  // 1. Use EmailJS if environment variables are configured
+  // 1. Primary: EmailJS when configured in .env / Vercel Environment Variables
   if (isEmailJsConfigured()) {
     const response = await emailjs.send(
       import.meta.env.VITE_EMAILJS_SERVICE_ID,
@@ -40,7 +40,7 @@ export async function sendContactMessage({ name, email, subject, message }) {
     };
   }
 
-  // 2. Zero-config direct inbox delivery via FormSubmit AJAX endpoint
+  // 2. Fallback: FormSubmit AJAX endpoint
   const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(PROFILE.email)}`, {
     method: 'POST',
     headers: {
@@ -52,9 +52,7 @@ export async function sendContactMessage({ name, email, subject, message }) {
       email,
       _replyto: email,
       _subject: `Portfolio Inquiry: ${subject}`,
-      subject,
       message,
-      _template: 'table',
     }),
   });
 
@@ -62,7 +60,9 @@ export async function sendContactMessage({ name, email, subject, message }) {
   const succeeded = res.ok && (data.success === 'true' || data.success === true);
 
   if (!succeeded) {
-    throw new Error(data.message || 'Email delivery request did not succeed.');
+    throw new Error(
+      data.message || `Delivery failed (HTTP ${res.status}). Please configure EmailJS or use your email app.`
+    );
   }
 
   return {
@@ -70,7 +70,7 @@ export async function sendContactMessage({ name, email, subject, message }) {
     provider: 'formsubmit',
     detail:
       data.message && data.message.toLowerCase().includes('activat')
-        ? `Message queued — please click the one-time activation link sent to ${PROFILE.email} to confirm future form deliveries.`
+        ? `Activation email sent to ${PROFILE.email} — click Activate Form once in your inbox.`
         : 'Thank you for reaching out! Your message has been delivered.',
   };
 }
