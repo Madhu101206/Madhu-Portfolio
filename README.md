@@ -31,9 +31,15 @@ npm install
 npm run dev
 ```
 
-## Contact Form (EmailJS)
+## Contact Form (Resend Serverless API)
 
-Create `.env` from `.env.example` and add your EmailJS keys (`VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY`).
+The contact form submits to [`/api/contact`](api/contact.js) (a Vercel Serverless Function powered by [Resend](https://resend.com/)).
+
+Create `.env` from `.env.example` (for local testing) and add these **Environment Variables** in **Vercel Project Settings → Environment Variables**:
+
+- `RESEND_API_KEY`: Your private Resend API key (`re_...`)
+- `CONTACT_EMAIL`: `madhusriranganathan@gmail.com`
+- `FROM_EMAIL`: `Portfolio Contact <onboarding@resend.dev>` (or your verified domain sender)
 
 ## Build & Deploy
 

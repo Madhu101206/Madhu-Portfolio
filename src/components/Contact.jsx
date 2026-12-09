@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Mail, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Mail, Send } from 'lucide-react';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import { SiGeeksforgeeks, SiLeetcode } from 'react-icons/si';
 import { PROFILE } from '../data/profile';
@@ -14,35 +14,68 @@ const CONTACT_ICON_MAP = {
   GeeksforGeeks: SiGeeksforgeeks,
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [status, setStatus] = useState({ type: 'idle', message: '' });
+
+  const validateForm = () => {
+    if (!form.name.trim()) {
+      return 'Please enter your name.';
+    }
+    if (!form.email.trim()) {
+      return 'Please enter your email address.';
+    }
+    if (!EMAIL_REGEX.test(form.email.trim())) {
+      return 'Please enter a valid email address.';
+    }
+    if (!form.subject.trim()) {
+      return 'Please enter a subject.';
+    }
+    if (!form.message.trim()) {
+      return 'Please enter your message.';
+    }
+    if (form.message.trim().length < 3) {
+      return 'Your message should be at least 3 characters long.';
+    }
+    return null;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.subject.trim() || !form.message.trim()) {
+
+    // Prevent duplicate submissions while request is in flight
+    if (status.type === 'sending') {
+      return;
+    }
+
+    const validationError = validateForm();
+    if (validationError) {
       setStatus({
-        type: 'error',
-        message: 'Please fill in your name, email, subject, and message.',
+        type: 'validation',
+        message: validationError,
       });
       return;
     }
 
     setStatus({ type: 'sending', message: '' });
     try {
-      const result = await sendContactMessage(form);
+      await sendContactMessage(form);
       setStatus({
         type: 'success',
-        message: result.detail,
+        message: "Message sent successfully! Thank you for contacting me. I'll get back to you soon.",
       });
-      setForm({ name: '', email: '', subject: '', message: '' });
-    } catch (err) {
+      setForm({ name: '', email: '', subject: '', message: '', website: '' });
+    } catch {
       setStatus({
         type: 'error',
-        message: `${err?.message || 'Unable to deliver automatically right now.'} You can also email ${PROFILE.email} directly below.`,
+        message: 'Unable to send your message right now. Please try again later or contact me directly via email.',
       });
     }
   };
+
+  const isSending = status.type === 'sending';
 
   return (
     <section id="contact" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -110,6 +143,20 @@ export default function Contact() {
         >
           <div className="glass-card gradient-border-botanical rounded-3xl p-7 sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              {/* Honeypot anti-spam field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-[#3B5C6B]">
@@ -119,10 +166,11 @@ export default function Contact() {
                     id="contact-name"
                     type="text"
                     required
+                    disabled={isSending}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Your Name"
-                    className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none"
+                    className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -133,10 +181,11 @@ export default function Contact() {
                     id="contact-email"
                     type="email"
                     required
+                    disabled={isSending}
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     placeholder="you@example.com"
-                    className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none"
+                    className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -149,10 +198,11 @@ export default function Contact() {
                   id="contact-subject"
                   type="text"
                   required
+                  disabled={isSending}
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
                   placeholder="Internship / Collaboration / Inquiry"
-                  className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none"
+                  className="glass-pill w-full rounded-xl px-4 py-2.5 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none disabled:opacity-60"
                 />
               </div>
 
@@ -164,10 +214,11 @@ export default function Contact() {
                   id="contact-message"
                   rows={5}
                   required
+                  disabled={isSending}
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   placeholder="Write your message here..."
-                  className="glass-pill w-full rounded-xl px-4 py-3 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none"
+                  className="glass-pill w-full rounded-xl px-4 py-3 text-sm text-[#101820] placeholder:text-[#89969F] focus:border-[#6795A0] focus:outline-none disabled:opacity-60"
                 />
               </div>
 
@@ -187,7 +238,7 @@ export default function Contact() {
                   )}
                   <div>
                     <p>{status.message}</p>
-                    {status.type === 'error' && form.email && (
+                    {status.type === 'error' && (
                       <a
                         href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(`From: ${form.name} (${form.email})\n\n${form.message}`)}`}
                         className="mt-1.5 inline-block font-semibold underline text-[#101820]"
@@ -201,11 +252,20 @@ export default function Contact() {
 
               <button
                 type="submit"
-                disabled={status.type === 'sending'}
-                className="btn-primary-botanical inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60"
+                disabled={isSending}
+                className="btn-primary-botanical inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-65"
               >
-                <Send className="h-4 w-4" />
-                {status.type === 'sending' ? 'Sending...' : 'Send Message'}
+                {isSending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Sending Message...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    Send Message
+                  </>
+                )}
               </button>
             </form>
           </div>
